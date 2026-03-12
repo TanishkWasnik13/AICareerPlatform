@@ -1,0 +1,89 @@
+.an-section { animation: fadeInSection 0.4s ease; }
+
+.an-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.an-header-left { display: flex; align-items: center; gap: 14px; }
+.an-header-icon { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, rgba(0,212,207,0.15), rgba(124,108,240,0.1)); color: #00d4cf; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.an-header h2 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
+.an-header p { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+.an-period-toggle { display: flex; gap: 4px; background: rgba(14,14,42,0.5); padding: 4px; border-radius: 10px; border: 1px solid rgba(124,108,240,0.1); }
+.an-period-btn { padding: 8px 16px; border: none; border-radius: 8px; background: none; color: #64748b; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.an-period-btn.active { background: rgba(124,108,240,0.15); color: #b0a6ff; }
+
+/* Summary Cards */
+.an-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.an-summary-card { display: flex; align-items: center; gap: 12px; padding: 18px; background: rgba(14,14,42,0.5); border: 1px solid rgba(124,108,240,0.08); border-radius: 14px; position: relative; }
+.an-summary-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.an-summary-val { display: block; font-size: 22px; font-weight: 800; color: #f1f5f9; }
+.an-summary-label { display: block; font-size: 11px; color: #64748b; margin-top: 1px; }
+.an-summary-change { position: absolute; top: 12px; right: 14px; display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; }
+.an-summary-change.positive { color: #00e09e; }
+.an-summary-change.neutral { color: #64748b; }
+
+/* Charts Grid */
+.an-charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.an-chart-card { background: rgba(14,14,42,0.5); border: 1px solid rgba(124,108,240,0.08); border-radius: 16px; padding: 22px; }
+.an-chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.an-chart-header h3 { font-size: 15px; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+.an-chart-header h3 svg { color: #7c6cf0; }
+.an-chart-subtitle { font-size: 12px; color: #64748b; }
+
+/* Bar Chart */
+.an-bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-bottom: 4px; }
+.an-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.an-bar-val { font-size: 11px; color: #94a3b8; font-weight: 600; }
+.an-bar-track { flex: 1; width: 100%; max-width: 36px; background: rgba(124,108,240,0.06); border-radius: 6px 6px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
+.an-bar-fill { width: 100%; background: linear-gradient(to top, #7c6cf0, #b0a6ff); border-radius: 6px 6px 0 0; transition: height 0.8s ease; }
+.an-bar-label { font-size: 11px; color: #64748b; font-weight: 500; }
+
+/* Line Chart */
+.an-line-chart { padding-top: 4px; }
+.an-line-svg { width: 100%; height: 120px; }
+.an-line-labels { display: flex; justify-content: space-between; margin-top: 8px; padding: 0 4px; }
+.an-line-labels span { font-size: 11px; color: #64748b; }
+
+/* Bottom Grid */
+.an-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* Skill Progress */
+.an-skill-list { display: flex; flex-direction: column; gap: 14px; }
+.an-skill-row { display: flex; flex-direction: column; gap: 5px; }
+.an-skill-info { display: flex; justify-content: space-between; align-items: center; }
+.an-skill-name { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+.an-skill-pct { font-size: 13px; color: #94a3b8; font-weight: 700; }
+.an-skill-bar { position: relative; height: 8px; background: rgba(124,108,240,0.06); border-radius: 6px; overflow: hidden; }
+.an-skill-start { position: absolute; height: 100%; border-radius: 6px; opacity: 0.4; }
+.an-skill-current { position: absolute; height: 100%; border-radius: 6px; transition: width 1s ease; }
+.an-skill-gain { font-size: 11px; color: #00e09e; font-weight: 600; align-self: flex-end; }
+
+/* Achievements */
+.an-achievements { display: flex; flex-direction: column; gap: 8px; }
+.an-achievement { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; transition: background 0.2s; }
+.an-achievement.earned { background: rgba(124,108,240,0.04); }
+.an-achievement.locked { opacity: 0.4; }
+.an-achievement-icon { font-size: 22px; flex-shrink: 0; }
+.an-achievement-info { flex: 1; }
+.an-achievement-info strong { display: block; font-size: 13px; color: #f1f5f9; font-weight: 600; }
+.an-achievement-info span { font-size: 11px; color: #64748b; }
+.an-achievement-date { font-size: 11px; color: #94a3b8; }
+
+/* Activity */
+.an-activity-card { margin-bottom: 0; }
+.an-activity-list { display: flex; flex-direction: column; gap: 6px; }
+.an-activity-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(124,108,240,0.03); }
+.an-activity-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.an-activity-icon.interview { background: rgba(124,108,240,0.1); color: #7c6cf0; }
+.an-activity-icon.resume { background: rgba(0,224,158,0.1); color: #00e09e; }
+.an-activity-icon.course { background: rgba(255,209,102,0.1); color: #ffd166; }
+.an-activity-icon.roadmap { background: rgba(255,107,157,0.1); color: #ff6b9d; }
+.an-activity-info { flex: 1; }
+.an-activity-info strong { display: block; font-size: 13px; color: #f1f5f9; font-weight: 600; }
+.an-activity-info span { font-size: 12px; color: #64748b; }
+.an-activity-time { font-size: 11px; color: #475569; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .an-summary { grid-template-columns: 1fr 1fr; }
+  .an-charts-grid, .an-bottom-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .an-summary { grid-template-columns: 1fr; }
+}

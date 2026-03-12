@@ -1,0 +1,86 @@
+:root {
+  /* ── Color Palette ── */
+  --primary: #7c6cf0;
+  --primary-dark: #6354d9;
+  --primary-light: #b0a6ff;
+  --primary-glow: rgba(124, 108, 240, 0.35);
+
+  --secondary: #00d4cf;
+  --secondary-dark: #00b8b3;
+  --secondary-light: #72f5f0;
+
+  --accent: #ff6b9d;
+  --accent-dark: #e84393;
+
+  --success: #00e09e;
+  --warning: #ffd166;
+  --danger: #ff5252;
+  --info: #3b82f6;
+
+  /* ── Dark Theme — Deep Space ── */
+  --bg-primary: #060614;
+  --bg-secondary: #0c0c24;
+  --bg-tertiary: #141438;
+  --bg-card: rgba(14, 14, 42, 0.8);
+  --bg-card-solid: #0e0e2a;
+  --bg-card-hover: #161646;
+  --bg-glass: rgba(14, 14, 42, 0.6);
+  --bg-glass-strong: rgba(14, 14, 42, 0.85);
+
+  --text-primary: #eeeeff;
+  --text-secondary: #9898cc;
+  --text-muted: #5e5e8a;
+
+  --border-color: rgba(124, 108, 240, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-glow: rgba(124, 108, 240, 0.4);
+
+  /* ── Gradients ── */
+  --gradient-primary: linear-gradient(135deg, #7c6cf0 0%, #b0a6ff 100%);
+  --gradient-secondary: linear-gradient(135deg, #00d4cf 0%, #72f5f0 100%);
+  --gradient-accent: linear-gradient(135deg, #ff6b9d 0%, #ffb088 100%);
+  --gradient-hero: linear-gradient(160deg, #060614 0%, #0e0e32 40%, #0a0a20 100%);
+  --gradient-card: linear-gradient(160deg, rgba(124, 108, 240, 0.08), rgba(0, 212, 207, 0.03));
+  --gradient-text: linear-gradient(135deg, #7c6cf0 10%, #00d4cf 90%);
+  --gradient-text-warm: linear-gradient(135deg, #ff6b9d, #ffd166);
+  --gradient-mesh: radial-gradient(ellipse at 20% 20%, rgba(124, 108, 240, 0.12) 0px, transparent 55%),
+                   radial-gradient(ellipse at 80% 10%, rgba(0, 212, 207, 0.08) 0px, transparent 55%),
+                   radial-gradient(ellipse at 10% 60%, rgba(255, 107, 157, 0.06) 0px, transparent 55%),
+                   radial-gradient(ellipse at 90% 80%, rgba(124, 108, 240, 0.05) 0px, transparent 55%);
+  --gradient-border: linear-gradient(135deg, rgba(124, 108, 240, 0.3), rgba(0, 212, 207, 0.15), rgba(255, 107, 157, 0.1));
+
+  /* ── Shadows ── */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 60px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 24px 80px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 40px rgba(124, 108, 240, 0.25), 0 0 80px rgba(124, 108, 240, 0.1);
+  --shadow-glow-sm: 0 0 20px rgba(124, 108, 240, 0.15);
+  --shadow-glow-teal: 0 0 40px rgba(0, 212, 207, 0.2);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(124, 108, 240, 0.06);
+  --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(124, 108, 240, 0.12);
+
+  /* ── Typography ── */
+  --font-heading: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-accent: 'Outfit', 'Poppins', sans-serif;
+
+  /* ── Spacing ── */
+  --section-padding: 120px 0;
+  --container-width: 1200px;
+  --container-padding: 0 28px;
+
+  /* ── Border Radius ── */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-full: 9999px;
+
+  /* ── Transitions ── */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
