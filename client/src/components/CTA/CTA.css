@@ -12,8 +12,8 @@
 
 .cta-card {
   position: relative;
-  background: rgba(14, 14, 42, 0.7);
-  border: 1px solid rgba(124, 108, 240, 0.08);
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   padding: 80px 60px;
   text-align: center;
@@ -39,7 +39,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(124, 108, 240, 0.2), transparent 40%, transparent 60%, rgba(0, 212, 207, 0.15));
+  background: linear-gradient(160deg, var(--primary-2), transparent 40%, transparent 60%, var(--secondary-15));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -57,7 +57,7 @@
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: rgba(124, 108, 240, 0.08);
+  background: var(--primary-08);
   filter: blur(120px);
   top: -60%;
   left: 50%;
@@ -68,7 +68,7 @@
 .cta-emoji {
   font-size: 3rem;
   margin-bottom: 8px;
-  filter: drop-shadow(0 0 10px rgba(124, 108, 240, 0.3));
+  filter: drop-shadow(0 0 10px var(--primary-3));
 }
 
 .cta-title {
@@ -107,7 +107,7 @@
   font-weight: 600;
   border-radius: var(--radius-full);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 25px rgba(124, 108, 240, 0.35);
+  box-shadow: 0 4px 25px var(--primary-4);
   position: relative;
   overflow: hidden;
 }
@@ -125,7 +125,7 @@
 
 .cta-btn-primary:hover {
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 45px rgba(124, 108, 240, 0.5);
+  box-shadow: 0 8px 45px var(--primary-5);
 }
 
 .cta-btn-primary:hover::before {

@@ -24,6 +24,9 @@ const findOrCreateUser = async (provider, profile) => {
       if (!user.avatar && profile.photos && profile.photos[0]) {
         user.avatar = profile.photos[0].value;
       }
+      if (provider === 'github' && profile.username) {
+        user.githubUsername = profile.username;
+      }
       await user.save();
       return user;
     }
@@ -41,6 +44,7 @@ const findOrCreateUser = async (provider, profile) => {
     provider,
     providerId: profile.id,
     isVerified: true,
+    githubUsername: provider === 'github' && profile.username ? profile.username : '',
   });
 
   return user;
@@ -86,9 +90,14 @@ const configureGitHub = () => {
         clientSecret: process.env.GITHUB_CLIENT_SECRET,
         callbackURL: '/api/auth/github/callback',
       },
-      async (_accessToken, _refreshToken, profile, done) => {
+      async (accessToken, _refreshToken, profile, done) => {
         try {
           const user = await findOrCreateUser('github', profile);
+          if (accessToken) {
+            user.githubAccessToken = accessToken;
+            if (profile.username) user.githubUsername = profile.username;
+            await user.save({ validateModifiedOnly: true });
+          }
           done(null, user);
         } catch (err) {
           done(err, null);

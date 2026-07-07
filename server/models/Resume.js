@@ -19,6 +19,7 @@ const resumeSchema = new mongoose.Schema(
     atsCompatibility: { type: Number, default: 0 },
     formatting: { type: Number, default: 0 },
     impact: { type: Number, default: 0 },
+    humanReadableScore: { type: Number, default: 0 },
     sections: [
       {
         name: String,
@@ -37,6 +38,12 @@ const resumeSchema = new mongoose.Schema(
         text: String,
       },
     ],
+    projectQuality: { type: Object, default: {} },
+    roleFit: { type: Object, default: {} },
+    skillDepth: { type: Array, default: [] },
+    careerDirection: { type: Object, default: {} },
+    jobReadiness: { type: Object, default: {} },
+    distinctiveness: { type: Object, default: {} },
   },
   { timestamps: true }
 );

@@ -214,6 +214,8 @@ const roleSkillMap = {
   },
 };
 
+const { generateSkillGapAnalysis } = require('../utils/geminiEvaluator');
+
 // @desc    Analyze skill gap for a role
 // @route   POST /api/skillgap/analyze
 // @access  Private
@@ -228,11 +230,56 @@ exports.analyzeSkillGap = async (req, res) => {
 
     const user = await User.findById(req.user.id);
     const userSkills = (user.skills || []).map((s) => s.toLowerCase());
-
-    const target = roleData || roleSkillMap.fullstack; // fallback
+    const userBio = user.bio || '';
     const roleName = roleData ? roleData.title : customRole;
 
-    // Compute skill levels based on user's listed skills
+    // Try Gemini first
+    if (process.env.GEMINI_API_KEY) {
+      console.log(`[SkillGap] Trying Gemini for role: ${roleName}`);
+      const aiAnalysis = await generateSkillGapAnalysis(roleName, user.skills || [], userBio);
+      
+      if (aiAnalysis && aiAnalysis.categories && aiAnalysis.categories.length > 0) {
+        // Enforce strong/gap/critical formats in case Gemini missed
+        let validStrong = 0;
+        let validGaps = 0;
+        let validCritical = 0;
+        const allSkillsForMatch = [];
+
+        aiAnalysis.categories.forEach(cat => {
+          if (cat.skills) {
+            cat.skills.forEach(skill => {
+               const diff = skill.required - skill.level;
+               let expectedStatus = diff <= 5 ? 'strong' : diff <= 25 ? 'gap' : 'critical';
+               skill.status = expectedStatus; // force proper status calculation
+               allSkillsForMatch.push(skill);
+               if (expectedStatus === 'strong') validStrong++;
+               else if (expectedStatus === 'gap') validGaps++;
+               else validCritical++;
+            });
+          }
+        });
+
+        const matchScore = allSkillsForMatch.length > 0 ? Math.round(
+          allSkillsForMatch.reduce((sum, s) => sum + Math.min(100, (s.level / s.required) * 100), 0) / allSkillsForMatch.length
+        ) : aiAnalysis.matchScore || 0;
+
+        aiAnalysis.strong = validStrong;
+        aiAnalysis.gaps = validGaps;
+        aiAnalysis.critical = validCritical;
+        aiAnalysis.matchScore = matchScore;
+
+        console.log(`[SkillGap] Gemini analysis succeeded.`);
+        return res.json({
+          success: true,
+          analysis: aiAnalysis,
+        });
+      }
+    }
+
+    console.log(`[SkillGap] Falling back to heuristic analysis.`);
+    // Fallback: Compute skill levels based on user's listed skills
+    const target = roleData || roleSkillMap.fullstack; // fallback
+
     const categories = target.categories.map((cat) => ({
       name: cat.name,
       skills: cat.skills.map((skill) => {

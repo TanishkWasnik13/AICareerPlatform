@@ -17,12 +17,13 @@ ml/logs/
 # ===== Build outputs =====
 client/build/
 
-# ===== Environment files =====
+# ===== Environment files (NEVER commit secrets) =====
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+server/.env
 
 # ===== Uploaded user files =====
 server/uploads/resumes/*
@@ -30,11 +31,13 @@ server/uploads/videos/*
 !server/uploads/resumes/.gitkeep
 !server/uploads/videos/.gitkeep
 
-# ===== Logs =====
+# ===== Logs & error files =====
 *.log
+*.err
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+server/tmp.err
 
 # ===== OS files =====
 .DS_Store
@@ -44,5 +47,15 @@ Thumbs.db
 .vscode/
 .idea/
 
-# ===== Testing =====
+# ===== Testing / Coverage =====
 coverage/
+
+# ===== Temporary / debug / scratch files =====
+tmp_contrib.html
+parse_contrib.js
+parse_contrib_regex.js
+test_docx_extraction.js
+test_proctoring_flow.py
+server/test_docx_extraction.js
+ml/test_post_frame.py
+server/models.json

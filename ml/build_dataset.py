@@ -368,43 +368,181 @@ def generate_synthetic_resumes(n_per_company=25):
                 'source': f'synthetic_{company.lower().replace(" ", "_")}',
             })
 
-    # Also generate some for non-IT categories
+    # Also generate for non-IT categories (balanced — 60 per category)
     non_it_templates = {
         'HEALTHCARE': {
-            'companies': ['Mayo Clinic', 'Johns Hopkins', 'Cleveland Clinic', 'Kaiser Permanente'],
-            'titles': ['Registered Nurse', 'Clinical Research Coordinator', 'Healthcare Administrator', 'Medical Technologist', 'Physician Assistant'],
-            'skills': ['EMR', 'HIPAA', 'Patient Care', 'Clinical Research', 'Epic Systems', 'Cerner', 'Quality Improvement'],
+            'companies': ['Mayo Clinic', 'Johns Hopkins', 'Cleveland Clinic', 'Kaiser Permanente', 'Mass General', 'Mount Sinai', 'Stanford Health', 'UCSF Medical'],
+            'titles': ['Registered Nurse', 'Clinical Research Coordinator', 'Healthcare Administrator', 'Medical Technologist', 'Physician Assistant', 'Nurse Practitioner', 'Medical Records Specialist', 'Patient Care Coordinator'],
+            'skills': ['EMR', 'HIPAA', 'Patient Care', 'Clinical Research', 'Epic Systems', 'Cerner', 'Quality Improvement', 'BLS', 'ACLS', 'Infection Control', 'ICD-10', 'Medical Terminology', 'Triage', 'Vital Signs'],
+            'bullets': [
+                'patient satisfaction scores by {pct}% through improved care protocols',
+                'a team of {team} clinical staff across {num} departments',
+                'HIPAA compliance training for {num}+ healthcare professionals',
+                'patient readmission rates by {pct}% through discharge planning improvements',
+                'EMR documentation accuracy to {high_pct}% across the department',
+            ],
         },
         'FINANCE': {
-            'companies': ['JP Morgan', 'Morgan Stanley', 'BlackRock', 'Citadel', 'Two Sigma'],
-            'titles': ['Financial Analyst', 'Investment Banking Analyst', 'Portfolio Manager', 'Risk Analyst', 'Quantitative Analyst'],
-            'skills': ['Financial Modeling', 'Bloomberg', 'Python', 'R', 'SQL', 'VBA', 'Excel', 'Risk Management'],
+            'companies': ['JP Morgan', 'Morgan Stanley', 'BlackRock', 'Citadel', 'Two Sigma', 'Fidelity', 'Vanguard', 'Charles Schwab'],
+            'titles': ['Financial Analyst', 'Investment Banking Analyst', 'Portfolio Manager', 'Risk Analyst', 'Quantitative Analyst', 'Credit Analyst', 'Treasury Analyst', 'Compliance Officer'],
+            'skills': ['Financial Modeling', 'Bloomberg', 'Python', 'R', 'SQL', 'VBA', 'Excel', 'Risk Management', 'Valuation', 'DCF', 'M&A', 'GAAP', 'IFRS', 'Capital Markets'],
+            'bullets': [
+                'financial models for ${dollar}M+ transactions resulting in {pct}% revenue growth',
+                'risk exposure by ${dollar}M through improved hedging strategies',
+                'a portfolio of ${dollar}M+ in assets under management',
+                'quarterly financial reports reducing close time by {pct}%',
+                'due diligence on {num}+ M&A transactions valued at ${dollar}M total',
+            ],
         },
         'SALES': {
-            'companies': ['Salesforce', 'Oracle', 'SAP', 'HubSpot', 'Zendesk'],
-            'titles': ['Account Executive', 'Sales Manager', 'Business Development Rep', 'Enterprise Sales', 'Sales Engineer'],
-            'skills': ['Salesforce CRM', 'Pipeline Management', 'Negotiation', 'Lead Generation', 'Revenue Growth'],
+            'companies': ['Salesforce', 'Oracle', 'SAP', 'HubSpot', 'Zendesk', 'Microsoft', 'IBM', 'ServiceNow'],
+            'titles': ['Account Executive', 'Sales Manager', 'Business Development Rep', 'Enterprise Sales', 'Sales Engineer', 'Regional Sales Director', 'Inside Sales Manager', 'Channel Partner Manager'],
+            'skills': ['Salesforce CRM', 'Pipeline Management', 'Negotiation', 'Lead Generation', 'Revenue Growth', 'B2B', 'Cold Calling', 'Forecasting', 'Solution Selling', 'Account Management'],
+            'bullets': [
+                '${dollar}M+ in annual revenue exceeding quota by {pct}%',
+                'a sales team of {team} reps achieving {pct}% of quarterly targets',
+                'client acquisition by {pct}% through strategic prospecting',
+                'enterprise deals worth ${dollar}M+ with Fortune 500 clients',
+                'sales pipeline of ${dollar}M+ with {pct}% conversion rate',
+            ],
         },
         'HR': {
-            'companies': ['Workday', 'ADP', 'Mercer', 'Korn Ferry', 'Randstad'],
-            'titles': ['HR Manager', 'Talent Acquisition Lead', 'HR Business Partner', 'Compensation Analyst', 'L&D Specialist'],
-            'skills': ['Workday', 'SAP SuccessFactors', 'Talent Management', 'Employee Relations', 'Compensation & Benefits'],
+            'companies': ['Workday', 'ADP', 'Mercer', 'Korn Ferry', 'Randstad', 'Robert Half', 'ManpowerGroup', 'Heidrick & Struggles'],
+            'titles': ['HR Manager', 'Talent Acquisition Lead', 'HR Business Partner', 'Compensation Analyst', 'L&D Specialist', 'Employee Relations Manager', 'HR Director', 'Recruiting Coordinator'],
+            'skills': ['Workday', 'SAP SuccessFactors', 'Talent Management', 'Employee Relations', 'Compensation & Benefits', 'HRIS', 'ATS', 'Performance Management', 'Labor Law', 'DEI'],
+            'bullets': [
+                'talent acquisition for {num}+ positions across {num} departments',
+                'employee turnover by {pct}% through engagement initiatives',
+                'onboarding programs reducing time-to-productivity by {pct}%',
+                'compensation benchmarking for {num}+ roles across the organization',
+                'diversity hiring by {pct}% through inclusive recruitment strategies',
+            ],
         },
         'DESIGNER': {
-            'companies': ['Apple', 'Airbnb', 'Spotify', 'Adobe', 'Canva'],
-            'titles': ['UX Designer', 'UI Designer', 'Product Designer', 'Design Lead', 'Visual Designer'],
-            'skills': ['Figma', 'Sketch', 'Adobe XD', 'Photoshop', 'Illustrator', 'InVision', 'User Research', 'Wireframing'],
+            'companies': ['Apple', 'Airbnb', 'Spotify', 'Adobe', 'Canva', 'Figma', 'Pinterest', 'Etsy'],
+            'titles': ['UX Designer', 'UI Designer', 'Product Designer', 'Design Lead', 'Visual Designer', 'UX Researcher', 'Interaction Designer', 'Brand Designer'],
+            'skills': ['Figma', 'Sketch', 'Adobe XD', 'Photoshop', 'Illustrator', 'InVision', 'User Research', 'Wireframing', 'Prototyping', 'Design Systems', 'Usability Testing'],
+            'bullets': [
+                'user engagement by {pct}% through redesigned {feature} experience',
+                '{num}+ user research sessions informing product design decisions',
+                'a design system with {num}+ reusable components adopted by {team} teams',
+                'task completion rates by {pct}% through usability improvements',
+                'A/B tests resulting in {pct}% conversion uplift on key user flows',
+            ],
+        },
+        'ACCOUNTANT': {
+            'companies': ['Deloitte', 'PwC', 'EY', 'KPMG', 'Grant Thornton', 'BDO', 'RSM', 'Crowe'],
+            'titles': ['Senior Accountant', 'Staff Accountant', 'Tax Accountant', 'Audit Associate', 'Controller', 'Accounts Payable Manager', 'Financial Reporting Analyst', 'Bookkeeper'],
+            'skills': ['QuickBooks', 'SAP', 'GAAP', 'Tax Preparation', 'Auditing', 'Financial Reporting', 'Accounts Payable', 'Accounts Receivable', 'Budgeting', 'Excel', 'General Ledger', 'Reconciliation'],
+            'bullets': [
+                'month-end close process reducing close time from {num} to {num2} days',
+                'annual audits for clients with ${dollar}M+ in revenue',
+                'tax compliance for {num}+ corporate entities saving ${dollar}K annually',
+                'accounts payable/receivable for ${dollar}M+ in monthly transactions',
+                'financial reporting accuracy by {pct}% through improved controls',
+            ],
+        },
+        'TEACHER': {
+            'companies': ['KIPP', 'Teach For America', 'Success Academy', 'Charter Schools', 'Public Schools', 'International Schools', 'Montessori', 'University'],
+            'titles': ['High School Teacher', 'Elementary Teacher', 'Special Education Teacher', 'ESL Teacher', 'Curriculum Coordinator', 'Department Head', 'Instructional Coach', 'Professor'],
+            'skills': ['Curriculum Development', 'Lesson Planning', 'Student Assessment', 'Classroom Management', 'Google Classroom', 'Differentiated Instruction', 'IEP', 'EdTech', 'STEM', 'Special Education'],
+            'bullets': [
+                'student test scores by {pct}% through differentiated instruction',
+                'curriculum for {num}+ courses aligned with state standards',
+                '{num}+ students across {num} grade levels per semester',
+                'an after-school tutoring program improving pass rates by {pct}%',
+                'parent engagement by {pct}% through regular communication and conferences',
+            ],
+        },
+        'CONSTRUCTION': {
+            'companies': ['Bechtel', 'Turner Construction', 'Skanska', 'Fluor', 'AECOM', 'Jacobs', 'DPR Construction', 'PCL Construction'],
+            'titles': ['Project Manager', 'Site Supervisor', 'Construction Manager', 'Estimator', 'Safety Manager', 'Superintendent', 'Quality Control Manager', 'Civil Engineer'],
+            'skills': ['Project Management', 'AutoCAD', 'Primavera P6', 'Blueprint Reading', 'OSHA', 'Cost Estimation', 'BIM', 'Scheduling', 'Quality Control', 'Subcontractor Management'],
+            'bullets': [
+                '${dollar}M construction projects delivered on time and under budget',
+                'a team of {team} workers across {num} active job sites',
+                'safety incidents by {pct}% through enhanced OSHA training programs',
+                'project scheduling reducing completion time by {num} weeks',
+                'cost overruns by {pct}% through improved estimation and procurement',
+            ],
+        },
+        'BANKING': {
+            'companies': ['Bank of America', 'Wells Fargo', 'Citibank', 'HSBC', 'Barclays', 'Deutsche Bank', 'UBS', 'Standard Chartered'],
+            'titles': ['Branch Manager', 'Relationship Manager', 'Credit Analyst', 'Loan Officer', 'Compliance Officer', 'Operations Manager', 'Wealth Advisor', 'Treasury Manager'],
+            'skills': ['Credit Analysis', 'KYC', 'AML', 'Risk Management', 'Loan Processing', 'Compliance', 'Treasury', 'Core Banking', 'Customer Relationship', 'Financial Regulations'],
+            'bullets': [
+                'a loan portfolio of ${dollar}M+ with delinquency rates under {pct}%',
+                'KYC/AML compliance achieving {high_pct}% audit pass rate',
+                'branch revenue by {pct}% through cross-selling and upselling',
+                '{num}+ client relationships with combined assets of ${dollar}M+',
+                'loan processing time by {pct}% through process automation',
+            ],
+        },
+        'BPO': {
+            'companies': ['Accenture', 'Concentrix', 'Teleperformance', 'Genpact', 'WNS', 'EXL', 'Conduent', 'Sutherland'],
+            'titles': ['Team Lead', 'Process Manager', 'Quality Analyst', 'Operations Manager', 'Training Manager', 'Customer Service Rep', 'Process Trainer', 'Transition Manager'],
+            'skills': ['Customer Service', 'Quality Assurance', 'SLA Management', 'CRM', 'Process Improvement', 'Team Management', 'Training', 'Six Sigma', 'Workforce Management', 'KPI Reporting'],
+            'bullets': [
+                'customer satisfaction scores by {pct}% across a team of {team} agents',
+                'SLA compliance of {high_pct}% managing {num}K+ monthly interactions',
+                'average handle time by {pct}% through process optimization',
+                'training programs onboarding {num}+ new hires per quarter',
+                'first call resolution rates by {pct}% to {high_pct}%',
+            ],
+        },
+        'PUBLIC-RELATIONS': {
+            'companies': ['Edelman', 'Weber Shandwick', 'FleishmanHillard', 'Burson', 'Ogilvy', 'Ketchum', 'Hill+Knowlton', 'BCW'],
+            'titles': ['PR Manager', 'Communications Specialist', 'Media Relations Manager', 'PR Director', 'Content Manager', 'Crisis Communications Lead', 'Social Media Manager', 'Brand Strategist'],
+            'skills': ['Media Relations', 'Press Releases', 'Crisis Management', 'Social Media', 'Content Creation', 'Brand Management', 'Event Planning', 'Copywriting', 'Cision', 'Media Monitoring'],
+            'bullets': [
+                '{num}+ media placements across top-tier outlets increasing coverage by {pct}%',
+                'crisis communication strategies protecting brand reputation for {num}+ incidents',
+                'social media engagement by {pct}% through strategic content planning',
+                'press events and product launches attracting {num}+ media attendees',
+                'brand awareness by {pct}% measured through media impressions and sentiment',
+            ],
         },
     }
 
     for category, template in non_it_templates.items():
-        for _ in range(15):
+        for _ in range(60):
             company = random.choice(template['companies'])
             title = random.choice(template['titles'])
             skills = template['skills']
             years = random.randint(2, 12)
             uni = random.choice(UNIVERSITIES)
             name = f"{random.choice(['Arun', 'Priya', 'James', 'Sarah', 'Raj', 'Emily', 'Carlos', 'Wei', 'Michael', 'Fatima'])} {random.choice(['Kumar', 'Smith', 'Chen', 'Garcia', 'Williams', 'Patel', 'Brown', 'Lee', 'Singh', 'Johnson'])}"
+
+            # Generate domain-specific bullet points
+            bullet_templates = template.get('bullets', [])
+            bullets = []
+            for bt in random.sample(bullet_templates, min(4, len(bullet_templates))):
+                b = bt.format(
+                    pct=random.randint(15, 60),
+                    num=random.randint(5, 50),
+                    num2=random.randint(2, 4),
+                    team=random.randint(3, 20),
+                    dollar=random.randint(1, 100),
+                    high_pct=random.randint(90, 99),
+                    feature=random.choice(['checkout', 'onboarding', 'dashboard', 'search', 'profile']),
+                )
+                bullets.append(b)
+
+            # Determine degree based on category
+            degree_map = {
+                'HEALTHCARE': ['B.S. in Nursing', 'M.S. in Healthcare Administration', 'B.S. in Biology', 'Doctor of Nursing Practice'],
+                'FINANCE': ['B.S. in Finance', 'MBA', 'M.S. in Financial Engineering', 'B.A. in Economics'],
+                'ACCOUNTANT': ['B.S. in Accounting', 'M.S. in Accounting', 'MBA', 'B.Com'],
+                'TEACHER': ['B.Ed.', 'M.Ed.', 'B.A. in Education', 'M.A. in Teaching'],
+                'CONSTRUCTION': ['B.S. in Civil Engineering', 'B.S. in Construction Management', 'A.S. in Building Technology'],
+                'BANKING': ['B.S. in Finance', 'MBA', 'B.Com', 'M.S. in Banking'],
+                'HR': ['B.A. in Human Resources', 'MBA in HR', 'M.S. in Organizational Development'],
+                'SALES': ['B.A. in Business', 'MBA', 'B.S. in Marketing'],
+                'DESIGNER': ['B.F.A. in Design', 'M.F.A.', 'B.A. in Visual Communication'],
+                'BPO': ['B.A. in Business', 'B.Com', 'MBA in Operations'],
+                'PUBLIC-RELATIONS': ['B.A. in Communications', 'M.A. in Public Relations', 'B.A. in Journalism'],
+            }
+            degree = random.choice(degree_map.get(category, ['B.S.', 'B.A.', 'M.S.', 'MBA']))
 
             parts = [
                 f"{name}",
@@ -419,21 +557,21 @@ def generate_synthetic_resumes(n_per_company=25):
                 "",
                 f"{title} — {company}",
                 f"{2024 - years} – Present",
-                f"• {random.choice(ACTION_VERBS)} key initiatives resulting in {random.randint(20,60)}% improvement in {random.choice(['efficiency', 'revenue', 'productivity', 'customer satisfaction'])}",
-                f"• {random.choice(ACTION_VERBS)} team of {random.randint(3,12)} professionals to deliver {random.choice(['strategic objectives', 'quarterly targets', 'product milestones'])}",
-                f"• {random.choice(ACTION_VERBS)} new processes reducing costs by ${random.randint(50,500)}K annually",
-                f"• {random.choice(ACTION_VERBS)} {random.choice(skills)}-based solutions for {random.randint(100,5000)}+ users",
+            ]
+            for b in bullets:
+                parts.append(f"• {random.choice(ACTION_VERBS)} {b}")
+            parts.extend([
                 "",
                 "SKILLS",
                 f"{', '.join(skills)}",
                 "",
                 "EDUCATION",
-                f"{random.choice(['B.S.', 'B.A.', 'M.S.', 'MBA'])} in {random.choice(['Business', 'Finance', 'Marketing', 'Human Resources', 'Design', 'Healthcare Administration', 'Computer Science'])}",
+                f"{degree}",
                 f"{uni}, {random.randint(2008, 2022)}",
                 "",
                 "CERTIFICATIONS",
                 f"• {random.choice(CERTIFICATIONS)}",
-            ]
+            ])
             rows.append({
                 'Resume_str': '\n'.join(parts),
                 'Category': category,

@@ -10,3 +10,7 @@ scikit-learn
 pandas
 numpy
 pdfplumber
+openai-whisper
+torch
+soundfile
+opencv-python-headless

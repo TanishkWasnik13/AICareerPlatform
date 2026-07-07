@@ -62,6 +62,14 @@ const userSchema = new mongoose.Schema(
     lastActive: { type: Date, default: Date.now },
     badges: [{ icon: String, label: String, earnedAt: Date }],
     githubUsername: { type: String, default: '' },
+    /** OAuth access token — never returned in API responses (select: false). Used for GraphQL contributions + optional private repo APIs. */
+    githubAccessToken: { type: String, default: '', select: false },
+    appliedJobs: [
+      {
+        jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job' },
+        appliedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

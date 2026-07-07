@@ -21,6 +21,7 @@ import argparse
 import os
 import sys
 import json
+import re
 import numpy as np
 import pandas as pd
 import joblib
@@ -39,16 +40,18 @@ os.makedirs(MODEL_DIR, exist_ok=True)
 
 # ── Helper: generate heuristic score labels ──────────────────────────
 
-def generate_score_labels(raw_text: str) -> dict:
+def generate_score_labels(raw_text: str, category: str = None) -> dict:
     """
     Rule-based scoring to bootstrap training labels.
-    Uses enhanced features including company tier, career progression, readability, etc.
+    Uses domain-aware features when category is provided.
     """
-    feats = extract_handcrafted_features(raw_text)
+    feats = extract_handcrafted_features(raw_text, category=category)
 
     # ATS Compatibility (0-100)
     ats = 0
-    ats += min(feats['tech_keyword_count'] * 3.5, 35)        # up to 35 pts from tech keywords
+    # Use domain keywords if available, else fall back to tech keywords
+    domain_kw_count = feats.get('domain_keyword_count', feats['tech_keyword_count'])
+    ats += min(domain_kw_count * 3.5, 35)                    # up to 35 pts from domain keywords
     ats += min(feats['section_count'] * 4, 20)                # up to 20 pts from sections
     ats += 8 if feats['has_contact'] else 0
     ats += 5 if feats['has_education'] else 0
@@ -75,7 +78,9 @@ def generate_score_labels(raw_text: str) -> dict:
     fmt += 5 if feats['has_summary'] else 0
     fmt += min(feats['readability_score'] / 15, 8)            # readability bonus
     fmt += 3 if feats['professional_email'] else 0
-    fmt += 2 if feats['has_github'] else 0
+    # GitHub bonus only for IT/Engineering categories
+    is_tech = category in (None, 'INFORMATION-TECHNOLOGY', 'ENGINEERING', 'DIGITAL-MEDIA', 'DESIGNER')
+    fmt += 2 if (is_tech and feats['has_github']) else 0
     fmt -= feats['red_flag_count'] * 2
     fmt = max(0, min(int(fmt), 100))
 
@@ -153,17 +158,63 @@ def train_category_classifier(df: pd.DataFrame):
 
 # ── Train Score Regressors ───────────────────────────────────────────
 
-def train_score_regressors(df: pd.DataFrame):
+def is_usable_feedback_text(raw_text: str, min_words: int = 30) -> bool:
+    """Reject corrupted OCR / binary-like feedback before retraining."""
+    if not isinstance(raw_text, str):
+        return False
+
+    text = raw_text.strip()
+    if len(text) < 120:
+        return False
+
+    alpha_words = re.findall(r'[A-Za-z]{2,}', text)
+    if len(alpha_words) < min_words:
+        return False
+
+    printable_ratio = sum(1 for ch in text if ch.isprintable() or ch.isspace()) / max(len(text), 1)
+    return printable_ratio >= 0.85
+
+
+def normalize_feedback_scores(scores: dict) -> dict | None:
+    """Validate feedback score payload before using it for retraining."""
+    if not isinstance(scores, dict):
+        return None
+
+    required = ['overall_score', 'ats_score', 'formatting_score', 'impact_score']
+    normalized = {}
+    for key in required:
+        value = scores.get(key)
+        try:
+            normalized[key] = float(value)
+        except (TypeError, ValueError):
+            return None
+    return normalized
+
+
+def train_score_regressors(df: pd.DataFrame, feedback_rows: list | None = None):
     print('\n====== Training Score Regressors ======')
 
-    # Generate heuristic labels
-    print('  Generating score labels from heuristics...')
-    score_labels = df['Resume_str'].apply(generate_score_labels)
-    score_df = pd.DataFrame(score_labels.tolist())
+    # Generate heuristic labels (domain-aware)
+    print('  Generating score labels from heuristics (domain-aware)...')
+    score_labels = []
+    feat_dicts = []
+    for _, row in df.iterrows():
+        cat = row.get('Category', None)
+        score_labels.append(generate_score_labels(row['Resume_str'], category=cat))
+        feat_dicts.append(extract_handcrafted_features(row['Resume_str'], category=cat))
 
-    # Extract features
-    print('  Extracting handcrafted features...')
-    feat_dicts = df['Resume_str'].apply(extract_handcrafted_features)
+    if feedback_rows:
+        print(f'  Adding {len(feedback_rows)} validated feedback rows with corrected scores...')
+        for fb in feedback_rows:
+            raw_text = fb.get('raw_text', '')
+            scores = normalize_feedback_scores(fb.get('corrected_scores', {}))
+            if not scores or not is_usable_feedback_text(raw_text):
+                continue
+
+            feat_dicts.append(extract_handcrafted_features(raw_text, category=fb.get('corrected_category') or None))
+            score_labels.append(scores)
+
+    score_df = pd.DataFrame(score_labels)
     X = np.array([features_to_array(fd) for fd in feat_dicts])
 
     targets = ['overall_score', 'ats_score', 'formatting_score', 'impact_score']
@@ -221,8 +272,9 @@ def save_feedback(raw_text: str, corrected_scores: dict, corrected_category: str
 
 def retrain_with_feedback(csv_path: str, min_feedback: int = 20):
     """
-    Retrain models by combining the original dataset with accumulated feedback.
-    Only triggers if at least `min_feedback` entries exist.
+    Retrain models by combining the original dataset with validated feedback.
+    Only category-labeled feedback is used for classifier retraining.
+    Only score-valid feedback is used for the regressors.
     """
     if not os.path.exists(FEEDBACK_PATH):
         print('No feedback data found. Skipping retrain.')
@@ -231,36 +283,50 @@ def retrain_with_feedback(csv_path: str, min_feedback: int = 20):
     with open(FEEDBACK_PATH, 'r', encoding='utf-8') as f:
         feedback = json.load(f)
 
-    if len(feedback) < min_feedback:
-        print(f'Only {len(feedback)} feedback entries (need {min_feedback}). Skipping retrain.')
+    usable_feedback = [fb for fb in feedback if is_usable_feedback_text(fb.get('raw_text', ''))]
+    if len(usable_feedback) < min_feedback:
+        print(f'Only {len(usable_feedback)} usable feedback entries (need {min_feedback}). Skipping retrain.')
         return
 
-    print(f'Retraining with {len(feedback)} feedback entries...')
+    print(f'Retraining with {len(usable_feedback)} usable feedback entries...')
 
     # Load original + feedback
     df = load_dataset(csv_path)
     df = preprocess_dataframe(df)
 
-    # Append feedback as extra rows
-    feedback_rows = []
-    for fb in feedback:
-        feedback_rows.append({
-            'Resume_str': fb['raw_text'],
-            'Category': fb.get('corrected_category', 'Unknown'),
-            'cleaned_text': '',
-            'processed_text': '',
-        })
-
-    fb_df = pd.DataFrame(feedback_rows)
+    # Append only labeled category feedback for classifier retraining
+    category_rows = []
+    score_feedback = []
     from preprocess import clean_text, tokenize_and_lemmatize
-    fb_df['cleaned_text'] = fb_df['Resume_str'].apply(clean_text)
-    fb_df['processed_text'] = fb_df['cleaned_text'].apply(tokenize_and_lemmatize)
 
-    combined = pd.concat([df, fb_df], ignore_index=True)
-    combined = combined[combined['processed_text'].str.split().str.len() >= 10]
+    for fb in usable_feedback:
+        raw_text = fb.get('raw_text', '')
+        corrected_category = fb.get('corrected_category')
+        corrected_scores = normalize_feedback_scores(fb.get('corrected_scores', {}))
+
+        if corrected_category:
+            category_rows.append({
+                'Resume_str': raw_text,
+                'Category': corrected_category,
+                'cleaned_text': clean_text(raw_text),
+                'processed_text': tokenize_and_lemmatize(clean_text(raw_text)),
+            })
+
+        if corrected_scores:
+            score_feedback.append({
+                'raw_text': raw_text,
+                'corrected_scores': corrected_scores,
+                'corrected_category': corrected_category,
+            })
+
+    combined = df
+    if category_rows:
+        fb_df = pd.DataFrame(category_rows)
+        combined = pd.concat([df, fb_df], ignore_index=True)
+        combined = combined[combined['processed_text'].str.split().str.len() >= 10]
 
     train_category_classifier(combined)
-    train_score_regressors(combined)
+    train_score_regressors(combined, feedback_rows=score_feedback)
     print('  [OK] Retrain complete.')
 
 

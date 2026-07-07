@@ -81,6 +81,35 @@
 .gh-repo-lang { display: flex; align-items: center; gap: 5px; }
 .gh-repo-stars { display: flex; align-items: center; gap: 4px; color: #ffd166; }
 
+.gh-code { font-family: ui-monospace, monospace; font-size: 11px; background: rgba(124,108,240,0.12); padding: 2px 6px; border-radius: 6px; color: #c4b5fd; }
+.gh-footnote { font-size: 11px; color: #64748b; margin-top: 1rem; line-height: 1.5; text-align: left; max-width: 400px; margin-left: auto; margin-right: auto; }
+.gh-error { color: #ff5252; margin-top: 0.8rem; font-size: 0.9rem; }
+.gh-link-github-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 12px 20px; margin-bottom: 16px; border-radius: 12px; border: 1px solid rgba(0,224,158,0.35);
+  background: rgba(0,224,158,0.08); color: #6ee7b7; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.gh-link-github-btn:hover { background: rgba(0,224,158,0.14); }
+.gh-link-github-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.gh-reset-btn {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 8px 14px;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+  color: #94a3b8; font-size: 13px; cursor: pointer;
+}
+.gh-reset-btn:hover { color: #e2e8f0; border-color: rgba(124,108,240,0.25); }
+.gh-profile-open { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #7c6cf0; margin-top: 6px; text-decoration: none; }
+.gh-profile-open:hover { text-decoration: underline; }
+.gh-avatar-img { object-fit: cover; padding: 0; }
+.gh-profile-stats-wide { flex-wrap: wrap; justify-content: flex-end; gap: 16px 20px; }
+.gh-metrics-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.gh-metric-chip {
+  background: rgba(14,14,42,0.85); border: 1px solid rgba(124,108,240,0.12); border-radius: 12px;
+  padding: 10px 14px; min-width: 100px;
+}
+.gh-metric-chip span { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.gh-metric-chip strong { font-size: 16px; color: #f1f5f9; }
+.gh-repo-private { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; background: rgba(255,209,102,0.15); color: #ffd166; }
+
 @media (max-width: 900px) {
   .gh-two-col { grid-template-columns: 1fr; }
   .gh-repos-grid { grid-template-columns: repeat(2, 1fr); }

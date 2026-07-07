@@ -1,5 +1,5 @@
 {
-  "dataset_size": 5337,
+  "dataset_size": 3441,
   "categories": [
     "ACCOUNTANT",
     "ADVOCATE",
@@ -26,12 +26,12 @@
     "SALES",
     "TEACHER"
   ],
-  "category_accuracy": 0.949438202247191,
+  "category_accuracy": 0.8476052249637155,
   "score_mae": {
-    "overall_score": 0.5960732102394104,
-    "ats_score": 0.13445241749286652,
-    "formatting_score": 0.1065877303481102,
-    "impact_score": 0.7257354855537415
+    "overall_score": 0.972295343875885,
+    "ats_score": 0.360149085521698,
+    "formatting_score": 0.1813158243894577,
+    "impact_score": 1.0262798070907593
   },
   "feature_names": [
     "word_count",
@@ -52,6 +52,8 @@
     "tech_keyword_count",
     "tech_keyword_ratio",
     "soft_skill_count",
+    "domain_keyword_count",
+    "domain_keyword_ratio",
     "action_verb_count",
     "weak_verb_count",
     "action_to_weak_ratio",

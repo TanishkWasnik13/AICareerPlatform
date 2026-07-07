@@ -21,6 +21,7 @@ const roadmapSchema = new mongoose.Schema(
       },
     ],
     overallProgress: { type: Number, default: 0 },
+    generationSource: { type: String, enum: ['ai', 'default'], default: 'default' },
     timeInvested: { type: String, default: '0h' },
     estimatedCompletion: { type: String, default: 'TBD' },
   },

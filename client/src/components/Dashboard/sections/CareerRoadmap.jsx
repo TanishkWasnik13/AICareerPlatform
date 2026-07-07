@@ -17,6 +17,26 @@ import {
 import api from '../../../utils/api';
 import './CareerRoadmap.css';
 
+const normalizeMilestones = (milestones = []) => {
+  if (!Array.isArray(milestones)) return [];
+  return milestones
+    .filter(Boolean)
+    .map((milestone) => ({
+      title: String(milestone?.title || 'Untitled milestone'),
+      type: String(milestone?.type || 'course'),
+      done: Boolean(milestone?.done),
+    }));
+};
+
+const normalizePhase = (phase, index) => ({
+  phase: phase?.phase || index + 1,
+  title: String(phase?.title || `Phase ${index + 1}`),
+  duration: String(phase?.duration || 'TBD'),
+  status: phase?.status || 'locked',
+  color: phase?.color || '#7c6cf0',
+  milestones: normalizeMilestones(phase?.milestones),
+});
+
 const getTypeIcon = (type) => {
   if (type === 'course') return <BsBookHalf />;
   if (type === 'project') return <BsCodeSlash />;
@@ -24,26 +44,44 @@ const getTypeIcon = (type) => {
 };
 
 const CareerRoadmap = () => {
-  const [selectedPhase, setSelectedPhase] = useState(2);
+  const [selectedPhase, setSelectedPhase] = useState(0);
   const [roadmapData, setRoadmapData] = useState([]);
   const [overallProgress, setOverallProgress] = useState(0);
+  const [targetRole, setTargetRole] = useState('Full Stack Developer');
+  const [roadmapSource, setRoadmapSource] = useState('default');
+  const [eligibility, setEligibility] = useState({ hasAnalyzedResume: false, hasProfileSkills: false });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     loadRoadmap();
   }, []);
 
   const loadRoadmap = async () => {
+    setLoading(true);
+    setError('');
     try {
       const res = await api.get('/roadmap');
-      const rm = res.roadmap;
-      setRoadmapData(rm.phases || []);
+      const rm = res?.roadmap || {};
+      const phases = Array.isArray(rm.phases) ? rm.phases.map(normalizePhase) : [];
+      if (phases.length === 0) {
+        setError('No roadmap phases were returned from the server.');
+      }
+      setRoadmapData(phases);
       setOverallProgress(rm.overallProgress || 0);
-      // Select first in-progress phase
-      const inProgressIdx = (rm.phases || []).findIndex(p => p.status === 'in-progress');
-      if (inProgressIdx >= 0) setSelectedPhase(inProgressIdx);
+      setTargetRole(rm.targetRole || 'Full Stack Developer');
+      setRoadmapSource(res?.source || rm?.generationSource || 'default');
+      setEligibility(res?.eligibility || { hasAnalyzedResume: false, hasProfileSkills: false });
+      // Select first in-progress phase, then first phase
+      const inProgressIdx = phases.findIndex((p) => p.status === 'in-progress');
+      if (inProgressIdx >= 0) {
+        setSelectedPhase(inProgressIdx);
+      } else if (phases.length > 0) {
+        setSelectedPhase(0);
+      }
     } catch (err) {
       console.error('Failed to load roadmap:', err);
+      setError(err.message || 'Failed to load your career roadmap. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -52,21 +90,49 @@ const CareerRoadmap = () => {
   const toggleMilestone = async (phaseIdx, milestoneIdx) => {
     try {
       const res = await api.put('/roadmap/milestone', { phaseIndex: phaseIdx, milestoneIndex: milestoneIdx });
-      setRoadmapData(res.roadmap.phases || []);
+      const phases = Array.isArray(res?.roadmap?.phases) ? res.roadmap.phases.map(normalizePhase) : [];
+      setRoadmapData(phases);
       setOverallProgress(res.roadmap.overallProgress || 0);
     } catch (err) {
       console.error('Failed to toggle milestone:', err);
     }
   };
 
-  const totalMilestones = roadmapData.reduce((a, p) => a + (p.milestones || []).length, 0);
+  useEffect(() => {
+    if (!roadmapData.length) return;
+    if (selectedPhase < 0 || selectedPhase >= roadmapData.length) {
+      setSelectedPhase(0);
+    }
+  }, [roadmapData, selectedPhase]);
+
   const completedMilestones = roadmapData.reduce((a, p) => a + (p.milestones || []).filter(m => m.done).length, 0);
 
-  if (loading) return <div className="cr-section" style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><div className="sgf-spinner" /></div>;
+  if (loading) return (
+    <div className="cr-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '4rem', gap: '1rem' }}>
+      <div className="sgf-spinner" />
+      <p style={{ color: '#94a3b8', margin: 0 }}>Loading your career roadmap...</p>
+    </div>
+  );
 
-  const currentPhase = roadmapData[selectedPhase];
+  const currentPhase = roadmapData[selectedPhase >= 0 && selectedPhase < roadmapData.length ? selectedPhase : 0];
 
-  if (!currentPhase) return <div className="cr-section" style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><p style={{ color: '#94a3b8' }}>No roadmap data available</p></div>;
+  if (error || !currentPhase) return (
+    <div className="cr-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '4rem', gap: '1.5rem', textAlign: 'center' }}>
+      <BsMap style={{ fontSize: '2.5rem', color: '#7c6cf0', opacity: 0.5 }} />
+      <div>
+        <p style={{ color: '#e2e8f0', margin: '0 0 0.5rem', fontWeight: 600, fontSize: '1.1rem' }}>Roadmap Unavailable</p>
+        <p style={{ color: '#94a3b8', margin: 0, maxWidth: 380, fontSize: '0.9rem' }}>
+          {error || 'Your roadmap could not be loaded. Make sure the server is running and you are logged in.'}
+        </p>
+      </div>
+      <button
+        onClick={loadRoadmap}
+        style={{ padding: '0.6rem 1.5rem', background: 'linear-gradient(135deg, #7c6cf0, #00d4cf)', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem' }}
+      >
+        Retry
+      </button>
+    </div>
+  );
 
   return (
     <div className="cr-section">
@@ -75,7 +141,12 @@ const CareerRoadmap = () => {
           <div className="cr-header-icon"><BsMap /></div>
           <div>
             <h2>Career Roadmap</h2>
-            <p>Your personalized path to Full Stack Developer</p>
+            <p>Your personalized path to {targetRole}</p>
+            <p className="cr-source-note">
+              {roadmapSource === 'ai'
+                ? 'AI-generated roadmap based on your analyzed resume and profile skills.'
+                : 'Default roadmap is shown. Analyze a resume and add profile skills to unlock AI roadmap.'}
+            </p>
           </div>
         </div>
         <div className="cr-overall">
@@ -136,7 +207,13 @@ const CareerRoadmap = () => {
                 <span className="cr-phase-duration"><BsClock /> {phase.duration}</span>
                 <div className="cr-phase-progress">
                   <div className="cr-phase-progress-bar">
-                    <div className="cr-phase-progress-fill" style={{ width: `${(phase.milestones.filter(m => m.done).length / phase.milestones.length) * 100}%`, background: phase.color }} />
+                    <div
+                      className="cr-phase-progress-fill"
+                      style={{
+                        width: `${phase.milestones.length ? (phase.milestones.filter(m => m.done).length / phase.milestones.length) * 100 : 0}%`,
+                        background: phase.color,
+                      }}
+                    />
                   </div>
                   <span>{phase.milestones.filter(m => m.done).length}/{phase.milestones.length}</span>
                 </div>
@@ -190,7 +267,12 @@ const CareerRoadmap = () => {
           {roadmapData[selectedPhase].status === 'in-progress' && (
             <div className="cr-ai-tip">
               <BsStars className="cr-ai-tip-icon" />
-              <p><strong>AI Tip:</strong> Focus on completing the REST API Design milestone next. It builds directly on your MongoDB knowledge.</p>
+              <p>
+                <strong>AI Tip:</strong>{' '}
+                {roadmapSource === 'ai' && eligibility.hasAnalyzedResume && eligibility.hasProfileSkills
+                  ? 'This plan is personalized from your profile. Complete one milestone from the current phase before moving ahead.'
+                  : 'Analyze your resume and add your skills in profile to get a fully personalized AI roadmap.'}
+              </p>
             </div>
           )}
         </motion.div>

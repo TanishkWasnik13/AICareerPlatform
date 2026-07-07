@@ -79,6 +79,13 @@ const ResumeAnalyzer = () => {
     return '#ff5252';
   };
 
+  const roleFitScores = analysis?.roleFit?.topRoles || [];
+  const skillDepth = analysis?.skillDepth || [];
+  const readiness = analysis?.jobReadiness || {};
+  const projectQuality = analysis?.projectQuality || {};
+  const careerDirection = analysis?.careerDirection || {};
+  const distinctiveness = analysis?.distinctiveness || {};
+
   const circumference = 2 * Math.PI * 58;
 
   return (
@@ -207,8 +214,9 @@ const ResumeAnalyzer = () => {
 
             {[
               { label: 'ATS Compatibility', value: analysis.atsCompatibility, icon: <BsShieldCheck /> },
-              { label: 'Formatting', value: analysis.formatting, icon: <BsFileEarmarkText /> },
-              { label: 'Impact Score', value: analysis.impact, icon: <BsLightningCharge /> },
+              { label: 'Human Readability', value: analysis.humanReadableScore ?? analysis.impact, icon: <BsInfoCircleFill /> },
+              { label: 'Project Quality', value: projectQuality.score ?? analysis.impact, icon: <BsLightningCharge /> },
+              { label: 'Job Readiness', value: readiness.score ?? analysis.overallScore, icon: <BsStars /> },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -248,7 +256,7 @@ const ResumeAnalyzer = () => {
 
           {/* Tabs */}
           <div className="ra-tabs">
-            {['overview', 'keywords', 'suggestions'].map((tab) => (
+            {['overview', 'insights', 'keywords', 'suggestions'].map((tab) => (
               <button
                 key={tab}
                 className={`ra-tab ${activeTab === tab ? 'active' : ''}`}
@@ -290,6 +298,138 @@ const ResumeAnalyzer = () => {
                     <p className="ra-section-feedback">{section.feedback}</p>
                   </motion.div>
                 ))}
+              </div>
+            )}
+
+            {activeTab === 'insights' && (
+              <div className="ra-insights">
+                <div className="ra-insight-hero">
+                  <div>
+                    <h4>{readiness.targetRole || analysis.category || 'Role readiness'}</h4>
+                    <p>
+                      {careerDirection.primary?.role
+                        ? `Current direction: ${careerDirection.primary.role}`
+                        : 'The analyzer now measures fit, project quality, and resume distinctiveness beyond keywords.'}
+                    </p>
+                  </div>
+                  <div className="ra-insight-score">
+                    <strong>{readiness.score ?? analysis.overallScore}%</strong>
+                    <span>Readiness</span>
+                  </div>
+                </div>
+
+                <div className="ra-insight-grid">
+                  <div className="ra-insight-card">
+                    <h4>Role Fit</h4>
+                    <div className="ra-role-fit-list">
+                      {roleFitScores.map((role, index) => (
+                        <div key={role.key || index} className="ra-role-fit-row">
+                          <div className="ra-role-fit-copy">
+                            <span>{role.role}</span>
+                            <strong>{role.score}%</strong>
+                          </div>
+                          <div className="ra-role-fit-bar">
+                            <motion.div
+                              className="ra-role-fit-fill"
+                              initial={{ width: 0 }}
+                              animate={{ width: `${role.score}%` }}
+                              transition={{ duration: 0.6, delay: index * 0.08 }}
+                              style={{ background: getScoreColor(role.score) }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="ra-insight-card">
+                    <h4>Project Quality</h4>
+                    <p>{projectQuality.projectCount || 0} project signals detected</p>
+                    <div className="ra-insight-pill-row">
+                      {(projectQuality.signals || []).length > 0 ? projectQuality.signals.map((signal) => (
+                        <span key={signal} className="ra-insight-pill good">{signal}</span>
+                      )) : <span className="ra-insight-pill neutral">No strong project evidence found</span>}
+                    </div>
+                    {(projectQuality.issues || []).length > 0 && (
+                      <div className="ra-insight-notes">
+                        {projectQuality.issues.map((issue) => (
+                          <div key={issue} className="ra-insight-note">{issue}</div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="ra-insight-card">
+                    <h4>Career Direction</h4>
+                    <div className="ra-direction-row">
+                      <strong>{careerDirection.primary?.role || 'Undetermined'}</strong>
+                      <span>{careerDirection.primary?.score ?? 0}%</span>
+                    </div>
+                    <div className="ra-direction-row muted">
+                      <strong>{careerDirection.secondary?.role || 'Secondary path'}</strong>
+                      <span>{careerDirection.secondary?.score ?? 0}%</span>
+                    </div>
+                    {(careerDirection.mix || []).length > 0 && (
+                      <div className="ra-insight-pill-row">
+                        {careerDirection.mix.map((item) => (
+                          <span key={item.role} className="ra-insight-pill neutral">{item.role}: {item.share}%</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="ra-insight-card">
+                    <h4>Skill Depth</h4>
+                    <div className="ra-skill-depth-list">
+                      {skillDepth.length > 0 ? skillDepth.map((skill) => (
+                        <div key={skill.skill} className="ra-skill-depth-row">
+                          <div className="ra-skill-depth-copy">
+                            <span>{skill.skill}</span>
+                            <strong>{skill.level}</strong>
+                          </div>
+                          <div className="ra-skill-depth-bar">
+                            <motion.div
+                              className="ra-skill-depth-fill"
+                              initial={{ width: 0 }}
+                              animate={{ width: `${skill.score}%` }}
+                              transition={{ duration: 0.6 }}
+                              style={{ background: getScoreColor(skill.score) }}
+                            />
+                          </div>
+                        </div>
+                      )) : <p className="ra-insight-empty">No clear skill depth signals found.</p>}
+                    </div>
+                  </div>
+
+                  <div className="ra-insight-card">
+                    <h4>Distinctiveness</h4>
+                    <div className="ra-insight-score-block">
+                      <strong>{distinctiveness.score ?? 0}%</strong>
+                      <span>Unique evidence score</span>
+                    </div>
+                    <div className="ra-insight-pill-row">
+                      {(distinctiveness.signals || []).length > 0 ? distinctiveness.signals.map((signal) => (
+                        <span key={signal} className="ra-insight-pill good">{signal}</span>
+                      )) : <span className="ra-insight-pill neutral">No uniqueness signals detected</span>}
+                    </div>
+                  </div>
+
+                  <div className="ra-insight-card ra-insight-card--full">
+                    <h4>Top Readiness Gaps</h4>
+                    <div className="ra-gap-list">
+                      {(readiness.missingSkills || []).length > 0 ? readiness.missingSkills.map((gap) => (
+                        <span key={gap} className="ra-gap-tag">{gap}</span>
+                      )) : <p className="ra-insight-empty">No major readiness gaps were detected.</p>}
+                    </div>
+                    {(readiness.nextSteps || []).length > 0 && (
+                      <div className="ra-insight-notes">
+                        {readiness.nextSteps.map((step) => (
+                          <div key={step} className="ra-insight-note">{step}</div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 

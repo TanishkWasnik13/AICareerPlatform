@@ -71,10 +71,14 @@ router.get(
 );
 
 // ── GitHub OAuth ──────────────────────────────────────────
+const githubOAuthScopes = (process.env.GITHUB_OAUTH_SCOPES || 'read:user user:email')
+  .split(/[\s,]+/)
+  .filter(Boolean);
+
 router.get(
   '/github',
   oauthGuard('github'),
-  passport.authenticate('github', { scope: ['user:email'] })
+  passport.authenticate('github', { scope: githubOAuthScopes })
 );
 
 router.get(

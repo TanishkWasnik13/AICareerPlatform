@@ -12,17 +12,17 @@ const quickPrompts = [
   { icon: <HiOutlineLightBulb />, label: 'Career advice', prompt: 'What career paths are best for someone skilled in React and Node.js?' },
 ];
 
-const initialMessages = [
-  {
-    id: 1,
+function createWelcomeMessage() {
+  return {
+    id: Date.now(),
     role: 'assistant',
     content: "Hello! 👋 I'm your AI Career Coach. I can help you with resume reviews, interview preparation, career advice, learning paths, and much more. What would you like to work on today?",
-    time: '10:00 AM',
-  },
-];
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  };
+}
 
 export default function AIChatbot() {
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState(() => [createWelcomeMessage()]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
@@ -84,7 +84,7 @@ export default function AIChatbot() {
     if (sessionId) {
       try { await api.delete(`/chat/${sessionId}`); } catch (err) { /* ignore */ }
     }
-    setMessages(initialMessages);
+    setMessages([createWelcomeMessage()]);
     setSessionId(null);
   };
 

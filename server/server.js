@@ -25,9 +25,11 @@ const chatRoutes = require('./routes/chatRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
+const { startJobScheduler } = require('./services/jobScheduler');
 
 // Connect to MongoDB
 connectDB();
+startJobScheduler();
 
 const app = express();
 
@@ -44,19 +46,36 @@ app.use('/api/', limiter);
 
 // ── CORS — allow React frontend to talk to this server ───
 // Your frontend sends credentials: 'include', so credentials: true is required
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      const allowed = [process.env.CLIENT_URL || 'http://localhost:3000', 'http://localhost:3001'];
-      if (!origin || allowed.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    credentials: true,
-  })
-);
+// ── CORS — allow React frontend to talk to this server ───
+// Your frontend sends credentials: 'include', so credentials: true is required
+const allowedOrigins = [process.env.CLIENT_URL || 'http://localhost:3000', 'http://localhost:3001'];
+
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+
+// Ensure preflight allows Authorization header and JSON content
+const preflightOptions = {
+  ...corsOptions,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
+};
+
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    return cors(preflightOptions)(req, res, next);
+  }
+  next();
+});
 
 // ── Body Parsers ──────────────────────────────────────────
 app.use(express.json({ limit: '50mb' }));
@@ -110,6 +129,8 @@ app.use((err, _req, res, _next) => {
         : err.message,
   });
 });
+
+
 
 // ── Start Server ─────────────────────────────────────────
 const PORT = process.env.PORT || 5000;

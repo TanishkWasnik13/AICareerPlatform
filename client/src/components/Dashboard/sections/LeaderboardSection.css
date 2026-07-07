@@ -27,7 +27,8 @@
 .lb-podium { display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding: 24px 16px 20px; margin-bottom: 16px; }
 .lb-podium-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; background: rgba(14,14,42,0.5); border: 1px solid rgba(124,108,240,0.08); border-radius: 14px; min-width: 110px; position: relative; }
 .lb-podium-item.rank-1 { padding-bottom: 24px; transform: scale(1.08); border-color: rgba(255,215,0,0.2); background: rgba(255,215,0,0.03); }
-.lb-podium-avatar { width: 48px; height: 48px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #f1f5f9; background: rgba(124,108,240,0.1); }
+.lb-podium-avatar { width: 48px; height: 48px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #f1f5f9; background: rgba(124,108,240,0.1); overflow: hidden; }
+.lb-podium-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb-podium-name { font-size: 13px; font-weight: 600; color: #f1f5f9; }
 .lb-podium-score { font-size: 12px; color: #94a3b8; }
 .lb-podium-medal { font-size: 20px; position: absolute; top: -10px; right: -6px; }
@@ -44,7 +45,8 @@
 .lb-rank-down { display: flex; align-items: center; gap: 2px; font-size: 11px; color: #ff5252; }
 .lb-rank-same { color: #475569; font-size: 11px; }
 .lb-user-cell { display: flex; align-items: center; gap: 10px; }
-.lb-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(124,108,240,0.15); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #b0a6ff; flex-shrink: 0; }
+.lb-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(124,108,240,0.15); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #b0a6ff; flex-shrink: 0; overflow: hidden; }
+.lb-user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb-user-cell strong { font-size: 13px; color: #f1f5f9; font-weight: 600; }
 .lb-score-cell { font-size: 13px; color: #94a3b8; font-weight: 600; }
 .lb-streak-cell { font-size: 13px; color: #ffd166; }

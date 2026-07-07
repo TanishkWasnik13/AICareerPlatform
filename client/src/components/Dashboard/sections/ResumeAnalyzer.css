@@ -39,7 +39,7 @@
 
 /* Results */
 .ra-results { display: flex; flex-direction: column; gap: 24px; }
-.ra-scores-row { display: grid; grid-template-columns: 180px repeat(3, 1fr); gap: 20px; align-items: center; }
+.ra-scores-row { display: grid; grid-template-columns: 180px repeat(4, 1fr); gap: 20px; align-items: center; }
 .ra-score-main { position: relative; width: 160px; height: 160px; margin: 0 auto; }
 .ra-score-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ra-ring-bg { fill: none; stroke: rgba(124,108,240,0.1); stroke-width: 6; }
@@ -58,6 +58,39 @@
 .ra-tab { flex: 1; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #94a3b8; background: none; border: none; cursor: pointer; transition: all 0.2s; }
 .ra-tab.active { background: rgba(124,108,240,0.15); color: #b0a6ff; }
 .ra-tab:hover:not(.active) { color: #f1f5f9; }
+
+/* Insights */
+.ra-insights { display: flex; flex-direction: column; gap: 16px; }
+.ra-insight-hero { display: flex; justify-content: space-between; gap: 16px; align-items: center; background: linear-gradient(135deg, rgba(124,108,240,0.14), rgba(0,212,207,0.08)); border: 1px solid rgba(124,108,240,0.16); border-radius: 18px; padding: 18px 20px; }
+.ra-insight-hero h4 { font-size: 18px; color: #f1f5f9; margin-bottom: 6px; }
+.ra-insight-hero p { font-size: 13px; color: #cbd5e1; max-width: 700px; }
+.ra-insight-score { min-width: 110px; text-align: right; }
+.ra-insight-score strong { display: block; font-size: 30px; color: #00d4cf; line-height: 1; }
+.ra-insight-score span { font-size: 12px; color: #94a3b8; }
+.ra-insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.ra-insight-card { background: rgba(14,14,42,0.5); border: 1px solid rgba(124,108,240,0.08); border-radius: 16px; padding: 18px; }
+.ra-insight-card--full { grid-column: 1 / -1; }
+.ra-insight-card h4 { font-size: 15px; color: #f1f5f9; margin-bottom: 10px; }
+.ra-role-fit-list, .ra-skill-depth-list { display: flex; flex-direction: column; gap: 10px; }
+.ra-role-fit-row, .ra-skill-depth-row { display: flex; flex-direction: column; gap: 6px; }
+.ra-role-fit-copy, .ra-skill-depth-copy, .ra-direction-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ra-role-fit-copy span, .ra-skill-depth-copy span { color: #cbd5e1; font-size: 13px; }
+.ra-role-fit-copy strong, .ra-skill-depth-copy strong, .ra-direction-row strong { color: #f1f5f9; font-size: 13px; }
+.ra-direction-row.muted strong, .ra-direction-row.muted span { color: #94a3b8; }
+.ra-role-fit-bar, .ra-skill-depth-bar { height: 6px; border-radius: 999px; background: rgba(124,108,240,0.1); overflow: hidden; }
+.ra-role-fit-fill, .ra-skill-depth-fill { height: 100%; border-radius: inherit; }
+.ra-insight-pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ra-insight-pill { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 12px; line-height: 1.2; }
+.ra-insight-pill.good { background: rgba(0,224,158,0.1); color: #00e09e; border: 1px solid rgba(0,224,158,0.2); }
+.ra-insight-pill.neutral { background: rgba(148,163,184,0.08); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.16); }
+.ra-insight-notes { display: grid; gap: 8px; margin-top: 12px; }
+.ra-insight-note { padding: 10px 12px; border-radius: 10px; background: rgba(124,108,240,0.06); border: 1px solid rgba(124,108,240,0.12); color: #cbd5e1; font-size: 12px; line-height: 1.5; }
+.ra-insight-empty { color: #94a3b8; font-size: 13px; }
+.ra-insight-score-block { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.ra-insight-score-block strong { font-size: 28px; color: #00d4cf; }
+.ra-insight-score-block span { font-size: 12px; color: #94a3b8; }
+.ra-gap-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ra-gap-tag { padding: 6px 10px; border-radius: 999px; background: rgba(255,209,102,0.08); border: 1px solid rgba(255,209,102,0.2); color: #ffd166; font-size: 12px; }
 
 /* Sections Grid */
 .ra-sections-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -114,4 +147,7 @@
   .ra-scores-row { grid-template-columns: 1fr 1fr; }
   .ra-score-main { grid-column: span 2; }
   .ra-sections-grid { grid-template-columns: 1fr; }
+  .ra-insight-grid { grid-template-columns: 1fr; }
+  .ra-insight-hero { flex-direction: column; align-items: flex-start; }
+  .ra-insight-score { text-align: left; }
 }

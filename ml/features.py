@@ -18,6 +18,14 @@ Unique features that make this analyzer stand out:
 import re
 import numpy as np
 
+from domain_keywords import (
+    get_domain_keywords,
+    get_domain_sections,
+    get_domain_certifications,
+    get_domain_skill_categories,
+    DOMAIN_KEYWORDS,
+)
+
 # ── Keyword banks ──────────────────────────────────────────────────────
 
 TECH_KEYWORDS = [
@@ -119,10 +127,15 @@ RED_FLAG_PATTERNS = [
 ]
 
 
-def extract_handcrafted_features(raw_text: str) -> dict:
+def extract_handcrafted_features(raw_text: str, category: str = None) -> dict:
     """
-    Extract ~55 handcrafted features from raw resume text.
+    Extract handcrafted features from raw resume text.
     These drive the ATS / formatting / impact scores.
+    
+    Args:
+        raw_text: The raw resume text.
+        category: Optional predicted job category (e.g., 'FINANCE', 'HEALTHCARE').
+                  When provided, domain-specific keywords are used for matching.
     """
     text = raw_text if isinstance(raw_text, str) else ''
     lower = text.lower()
@@ -159,6 +172,15 @@ def extract_handcrafted_features(raw_text: str) -> dict:
     features['tech_keyword_ratio'] = len(tech_found) / len(TECH_KEYWORDS)
     soft_found = [kw for kw in SOFT_SKILLS if kw in lower]
     features['soft_skill_count'] = len(soft_found)
+
+    # ── Domain-specific keyword features ──────────────────────────
+    if category:
+        domain_kws = get_domain_keywords(category)
+    else:
+        domain_kws = TECH_KEYWORDS  # fallback to tech for backwards compat
+    domain_found = [kw for kw in domain_kws if kw in lower]
+    features['domain_keyword_count'] = len(domain_found)
+    features['domain_keyword_ratio'] = len(domain_found) / max(len(domain_kws), 1)
 
     # ── Action verb features ──────────────────────────────────────
     action_count = sum(1 for v in ACTION_VERBS if v in lower)
@@ -241,15 +263,24 @@ def extract_handcrafted_features(raw_text: str) -> dict:
     features['dollar_mentions'] = dollar_mentions
 
     # ── Skill Diversity Index ─────────────────────────────────────
-    # Measures breadth across different skill categories
-    has_programming = int(any(k in lower for k in ['python', 'java', 'javascript', 'c++', 'c#', 'go', 'rust', 'ruby', 'swift', 'typescript']))
-    has_framework = int(any(k in lower for k in ['react', 'angular', 'vue', 'django', 'flask', 'spring', 'express', 'next.js']))
-    has_database = int(any(k in lower for k in ['sql', 'mongodb', 'postgresql', 'mysql', 'redis', 'dynamodb', 'cassandra']))
-    has_cloud = int(any(k in lower for k in ['aws', 'azure', 'gcp', 'cloud', 'lambda', 'ec2', 's3']))
-    has_devops = int(any(k in lower for k in ['docker', 'kubernetes', 'ci/cd', 'jenkins', 'terraform', 'ansible']))
-    has_data = int(any(k in lower for k in ['data science', 'machine learning', 'deep learning', 'analytics', 'big data', 'spark', 'hadoop']))
-    has_tools = int(any(k in lower for k in ['git', 'jira', 'confluence', 'slack', 'figma', 'postman']))
-    features['skill_diversity'] = has_programming + has_framework + has_database + has_cloud + has_devops + has_data + has_tools
+    # Measures breadth across different skill categories (domain-aware)
+    skill_cats = get_domain_skill_categories(category) if category else None
+    if skill_cats:
+        diversity = 0
+        for cat_name, cat_keywords in skill_cats.items():
+            if any(k in lower for k in cat_keywords):
+                diversity += 1
+        features['skill_diversity'] = diversity
+    else:
+        # Legacy IT-specific diversity (backwards compat)
+        has_programming = int(any(k in lower for k in ['python', 'java', 'javascript', 'c++', 'c#', 'go', 'rust', 'ruby', 'swift', 'typescript']))
+        has_framework = int(any(k in lower for k in ['react', 'angular', 'vue', 'django', 'flask', 'spring', 'express', 'next.js']))
+        has_database = int(any(k in lower for k in ['sql', 'mongodb', 'postgresql', 'mysql', 'redis', 'dynamodb', 'cassandra']))
+        has_cloud = int(any(k in lower for k in ['aws', 'azure', 'gcp', 'cloud', 'lambda', 'ec2', 's3']))
+        has_devops = int(any(k in lower for k in ['docker', 'kubernetes', 'ci/cd', 'jenkins', 'terraform', 'ansible']))
+        has_data = int(any(k in lower for k in ['data science', 'machine learning', 'deep learning', 'analytics', 'big data', 'spark', 'hadoop']))
+        has_tools = int(any(k in lower for k in ['git', 'jira', 'confluence', 'slack', 'figma', 'postman']))
+        features['skill_diversity'] = has_programming + has_framework + has_database + has_cloud + has_devops + has_data + has_tools
 
     # ── Red Flags Count ───────────────────────────────────────────
     red_flags = sum(1 for p in RED_FLAG_PATTERNS if re.search(p, lower))
@@ -287,6 +318,106 @@ def extract_handcrafted_features(raw_text: str) -> dict:
         features['professional_email'] = int(domain not in ['yahoo.com', 'hotmail.com', 'aol.com', 'ymail.com'])
     else:
         features['professional_email'] = 0
+
+    # ══════════════════════════════════════════════════════════════
+    # ── NEW FEATURES (Phase 2: Performance Enhancement) ───────────
+    # ══════════════════════════════════════════════════════════════
+
+    # ── Education-based features ──────────────────────────────────
+    features['has_mba'] = int(bool(re.search(r'\bmba\b|\bm\.b\.a\b', lower)))
+    features['has_cpa'] = int(bool(re.search(r'\bcpa\b|\bcertified public accountant\b', lower)))
+    features['has_phd'] = int(bool(re.search(r'\bph\.?d\b|\bdoctorate\b', lower)))
+    features['degree_count'] = sum(1 for pattern in DEGREE_PATTERNS if re.search(pattern, lower))
+    
+    # University tier scoring
+    top_universities = [
+        'stanford', 'mit', 'harvard', 'berkeley', 'cmu', 'caltech', 'yale', 'princeton',
+        'oxford', 'cambridge', 'imperial', 'eth zurich', 'iit bombay', 'iit delhi',
+        'iit kanpur', 'delhi university', 'iisc', 'bits pilani'
+    ]
+    features['top_university_mention'] = int(any(uni in lower for uni in top_universities))
+    features['university_count'] = sum(1 for uni in top_universities if uni in lower)
+
+    # ── Experience timeline features ──────────────────────────────
+    # Career progression: Compare seniority levels mentioned
+    # If resume shows intern → junior → senior → lead, high progression score
+    career_progression_text = []
+    for level, patterns in CAREER_LEVELS.items():
+        for pattern in patterns:
+            if pattern in lower:
+                career_progression_text.append((level, pattern))
+    if career_progression_text:
+        levels = sorted(set(item[0] for item in career_progression_text))
+        features['career_progression_score_v2'] = (levels[-1] - levels[0]) if len(levels) > 1 else 0
+    else:
+        features['career_progression_score_v2'] = 0
+
+    # Employment stability: Count job-related keywords (positions, companies)
+    job_count = len(re.findall(r'\b(engineer|developer|manager|analyst|consultant|architect|lead|director|specialist)(?:\s+at|\s+–|:|,)', lower))
+    features['job_count_estimate'] = min(job_count, 10)
+    
+    # Job duration patterns: If mentions of "X years at company" or date ranges
+    duration_matches = re.findall(r'(\d+)\s*(?:year|yr)s?(?:\s+at|\s+[-–|to]|,)', lower)
+    if duration_matches:
+        features['avg_job_tenure'] = np.mean([int(m) for m in duration_matches])
+    else:
+        features['avg_job_tenure'] = 0
+
+    # ── Industry-specific signal ──────────────────────────────────
+    # Company prestige tracking
+    fortune500_count = tier1_count + tier2_count  # Already calculated above
+    features['company_prestige_score'] = min(fortune500_count * 2, 20)
+    
+    # Industry keyword depth: Not just presence, but breadth
+    # Count unique skill categories covered
+    has_leadership_keywords = int(any(k in lower for k in ['lead', 'manage', 'lead', 'team', 'mentored', 'directed']))
+    has_technical_depth = int(len(TECH_KEYWORDS) > 0 and len(tech_found) > 3)  # More than 3 tech keywords
+    has_domain_expertise = int(len(domain_found) > 2)  # More than 2 domain keywords
+    features['skill_depth_score'] = has_leadership_keywords + has_technical_depth + has_domain_expertise
+
+    # ── Certification richness ────────────────────────────────────
+    # Count certifications instead of just presence/absence
+    cert_patterns = [
+        r'\b(aws|azure|gcp|kubernetes|docker)\s*(?:certified|certification)',
+        r'\b(pmp|cispm|ccna|ccnp|mcitp)\b',
+        r'\b(scrum\s*master|product\s*owner|agile)',
+        r'\bcertified\s+(?:public\s+)?accountant\b',
+        r'\b(cfa|cia|cagr|cpm)',
+    ]
+    cert_count = sum(len(re.findall(p, lower)) for p in cert_patterns)
+    features['certification_count'] = min(cert_count, 10)
+
+    # ── Publication & Recognition ────────────────────────────────
+    features['has_publication'] = int(any(w in lower for w in ['published', 'publication', 'paper', 'author', 'co-author']))
+    features['has_award'] = int(any(w in lower for w in ['award', 'recognition', 'honored', 'finalist', 'runner-up']))
+    features['has_speaking'] = int(any(w in lower for w in ['speaker', 'spoke at', 'conference', 'summit', 'keynote', 'presented']))
+
+    # ── Language proficiency ──────────────────────────────────────
+    languages = [
+        'english', 'spanish', 'french', 'german', 'chinese', 'japanese', 'korean',
+        'hindi', 'tamil', 'telugu', 'kannada', 'marathi', 'bengali', 'punjabi'
+    ]
+    language_count = 0
+    for lang in languages:
+        if re.search(rf'\b{lang}\b|{lang}\s*(?:fluent|native|proficient)', lower):
+            language_count += 1
+    features['language_count'] = language_count
+
+    # ── Achievement keywords ──────────────────────────────────────
+    # More granular achievement scoring
+    achievement_keywords = [
+        'award', 'recognition', 'promoted', 'led', 'achieved', 'exceeded', 'surpassed',
+        'milestone', 'breakthrough', 'innovation', 'patent', 'improved', 'reduced',
+        'increased', 'grew', 'scaled', 'transformed', 'optimized', 'accelerated'
+    ]
+    achievement_count = sum(1 for kw in achievement_keywords if kw in lower)
+    features['achievement_keyword_count'] = achievement_count
+
+    # ── Commitment indicators ─────────────────────────────────────
+    # Signs of long-term value to organizations
+    features['has_long_tenure'] = int(features['avg_job_tenure'] >= 3)  # 3+ years average
+    features['has_multiple_positions'] = int(features['job_count_estimate'] >= 3)
+    features['has_growth_trajectory'] = int(features['career_progression_score_v2'] >= 2)
 
     return features
 

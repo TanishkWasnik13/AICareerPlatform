@@ -59,7 +59,7 @@ const Navbar = () => {
             <Link to="/login" className="nav-btn-login" onClick={() => setMenuOpen(false)}>
               Log In
             </Link>
-            <Link to="/dashboard" className="nav-btn-signup" onClick={() => setMenuOpen(false)}>
+            <Link to="/login" className="nav-btn-signup" onClick={() => setMenuOpen(false)}>
               Get Started Free
             </Link>
           </div>

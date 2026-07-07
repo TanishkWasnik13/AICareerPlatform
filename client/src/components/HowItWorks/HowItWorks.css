@@ -12,7 +12,7 @@
   transform: translate(-50%, -50%);
   width: 700px;
   height: 700px;
-  background: radial-gradient(circle, rgba(0, 212, 207, 0.04) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--secondary-05) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -46,7 +46,7 @@
   animation: gradient-shift 6s ease infinite;
   z-index: 0;
   border-radius: 2px;
-  box-shadow: 0 0 12px rgba(124, 108, 240, 0.15);
+  box-shadow: 0 0 12px var(--primary-15);
 }
 
 .hiw-step {
@@ -63,8 +63,8 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: rgba(14, 14, 42, 0.9);
-  border: 1.5px solid rgba(124, 108, 240, 0.12);
+  background: var(--bg-glass-strong);
+  border: 1.5px solid var(--primary-12);
   display: flex;
   align-items: center;
   justify-content: center;

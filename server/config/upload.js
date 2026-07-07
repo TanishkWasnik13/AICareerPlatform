@@ -1,6 +1,13 @@
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
+
+// Auto-create upload directories
+const resumeDir = path.join(__dirname, '..', 'uploads', 'resumes');
+const videoDir = path.join(__dirname, '..', 'uploads', 'videos');
+fs.mkdirSync(resumeDir, { recursive: true });
+fs.mkdirSync(videoDir, { recursive: true });
 
 // Resume upload config
 const resumeStorage = multer.diskStorage({

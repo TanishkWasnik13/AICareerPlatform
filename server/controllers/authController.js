@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { generateToken, sendTokenResponse } = require('../utils/generateToken');
 const { validationResult } = require('express-validator');
+const { awardDailyLoginIfEligible } = require('../utils/engagement');
 
 // @desc    Register user (email/password)
 // @route   POST /api/auth/register
@@ -75,6 +76,8 @@ exports.login = async (req, res) => {
         .json({ success: false, message: 'Invalid credentials' });
     }
 
+    await awardDailyLoginIfEligible(user._id);
+
     sendTokenResponse(user, 200, res);
   } catch (error) {
     console.error('Login error:', error);
@@ -109,20 +112,27 @@ exports.getMe = async (req, res) => {
 
 // @desc    Handle OAuth callback — issue JWT and redirect to frontend
 // @access  Called by Passport strategies after successful OAuth
-exports.oauthCallback = (req, res) => {
-  const token = generateToken(req.user._id);
+exports.oauthCallback = async (req, res) => {
+  try {
+    await awardDailyLoginIfEligible(req.user._id);
 
-  const cookieOptions = {
-    expires: new Date(
-      Date.now() + parseInt(process.env.JWT_COOKIE_EXPIRE) * 24 * 60 * 60 * 1000
-    ),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
-  };
+    const token = generateToken(req.user._id);
 
-  res.cookie('token', token, cookieOptions);
-  // Redirect to frontend dashboard with token in URL
-  // DashboardPage.jsx picks this up via useSearchParams
-  res.redirect(`${process.env.CLIENT_URL}/dashboard?token=${encodeURIComponent(token)}`);
+    const cookieOptions = {
+      expires: new Date(
+        Date.now() + parseInt(process.env.JWT_COOKIE_EXPIRE) * 24 * 60 * 60 * 1000
+      ),
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    };
+
+    res.cookie('token', token, cookieOptions);
+    // Redirect to frontend dashboard with token in URL
+    // DashboardPage.jsx picks this up via useSearchParams
+    res.redirect(`${process.env.CLIENT_URL}/dashboard?token=${encodeURIComponent(token)}`);
+  } catch (error) {
+    console.error('OAuth callback error:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
 };

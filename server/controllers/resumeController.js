@@ -1,21 +1,50 @@
-const Resume = require('../models/Resume');
-const Activity = require('../models/Activity');
 const User = require('../models/User');
+const Resume = require('../models/Resume');
 const fs = require('fs');
 const path = require('path');
+const { awardPointsWithActivity } = require('../utils/engagement');
+const { buildResumeInsights, mergeSuggestions } = require('../utils/resumeInsights');
 
 const ML_API_URL = process.env.ML_API_URL || 'http://localhost:5001';
 
+function isUsableResumeText(text) {
+  const normalized = String(text || '').replace(/\s+/g, ' ').trim();
+  if (normalized.length < 180) return false;
+
+  const alphaWords = normalized.match(/[A-Za-z]{2,}/g) || [];
+  if (alphaWords.length < 35) return false;
+
+  const printableRatio = Array.from(normalized).filter((ch) => ch.isPrintable?.() || /\s/.test(ch) || ch >= ' ').length / Math.max(normalized.length, 1);
+  return printableRatio >= 0.85;
+}
+
 // Keywords banks for analysis (fallback)
-const techKeywords = [
-  'React', 'Node.js', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C++',
-  'REST API', 'GraphQL', 'MongoDB', 'PostgreSQL', 'MySQL', 'Redis',
-  'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'CI/CD', 'Git',
-  'Agile', 'Scrum', 'TDD', 'Microservices', 'HTML', 'CSS', 'SQL',
-  'Express', 'Django', 'Flask', 'Spring Boot', 'Next.js', 'Vue.js',
-  'Angular', 'Svelte', 'Tailwind', 'Bootstrap', 'Sass', 'Webpack',
-  'Linux', 'Terraform', 'Jenkins', 'GitHub Actions', 'Machine Learning',
-];
+const domainKeywords = {
+  'INFORMATION-TECHNOLOGY': ['python', 'java', 'javascript', 'react', 'node.js', 'sql', 'aws', 'docker', 'machine learning', 'api', 'agile', 'git', 'c++', 'c#', 'cloud computing', 'html', 'css', 'typescript', 'mongodb', 'postgresql', 'kubernetes', 'azure'],
+  'ACCOUNTANT': ['accounting', 'tax', 'audit', 'gaap', 'financial reporting', 'balance sheet', 'excel', 'quickbooks', 'reconciliation', 'budgeting', 'cpa', 'forecasting'],
+  'FINANCE': ['financial analysis', 'valuation', 'excel', 'bloomberg', 'risk management', 'portfolio', 'investment', 'modeling', 'sql', 'dcf', 'mergers', 'equities'],
+  'HEALTHCARE': ['patient care', 'emr', 'epic', 'hipaa', 'nursing', 'clinical', 'triage', 'vital signs', 'cpr', 'bls', 'icd-10', 'treatment'],
+  'HR': ['recruitment', 'talent acquisition', 'employee relations', 'onboarding', 'performance management', 'workday', 'payroll', 'benefits', 'compliance', 'sourcing'],
+  'SALES': ['b2b', 'crm', 'salesforce', 'pipeline management', 'negotiation', 'lead generation', 'closing', 'cold calling', 'account management', 'quota'],
+  'DESIGNER': ['figma', 'ui/ux', 'wireframing', 'prototyping', 'adobe', 'photoshop', 'illustrator', 'user research', 'typography', 'visual design'],
+  'TEACHER': ['curriculum development', 'lesson planning', 'classroom management', 'student assessment', 'differentiated instruction', 'special education', 'teaching', 'stem'],
+  'CONSTRUCTION': ['project management', 'autocad', 'scheduling', 'osha', 'estimation', 'quality control', 'blueprint reading', 'contract administration', 'safety'],
+  'BANKING': ['credit analysis', 'risk management', 'kyc', 'aml', 'loan processing', 'treasury', 'compliance', 'customer relationship', 'branch operations'],
+  'BPO': ['customer service', 'quality assurance', 'sla', 'kpi', 'team management', 'training', 'inbound', 'outbound', 'first call resolution'],
+  'PUBLIC-RELATIONS': ['media relations', 'press release', 'crisis management', 'social media', 'content creation', 'brand management', 'event planning', 'copywriting'],
+  'ENGINEERING': ['autocad', 'solidworks', 'matlab', 'manufacturing', 'quality assurance', 'project management', 'testing', 'six sigma', 'fea', 'robotics'],
+  'BUSINESS-DEVELOPMENT': ['business strategy', 'lead generation', 'market research', 'strategic partnership', 'b2b', 'crm', 'negotiation', 'revenue growth'],
+  'MARKETING': ['seo', 'social media', 'content marketing', 'google analytics', 'email marketing', 'campaign management', 'brand awareness', 'ppc'],
+  'ARTS': ['painting', 'drawing', 'sculpture', 'illustration', 'graphic design', 'exhibition', 'curation', 'art history', 'contemporary art'],
+  'AUTOMOBILE': ['automotive engineering', 'vehicle design', 'engine', 'solidworks', 'manufacturing', 'quality control', 'testing', 'electric vehicle'],
+  'AVIATION': ['flight operations', 'safety management', 'aircraft maintenance', 'navigation', 'faa', 'meteorology', 'atc'],
+  'CHEF': ['culinary arts', 'menu planning', 'kitchen management', 'food safety', 'inventory management', 'recipe development', 'cuisine'],
+  'CONSULTANT': ['management consulting', 'business analysis', 'strategy', 'process improvement', 'change management', 'project management', 'data analysis', 'stakeholder management'],
+  'FITNESS': ['personal training', 'group fitness', 'nutrition', 'strength training', 'anatomy', 'exercise physiology', 'cpr', 'client assessment'],
+  'ADVOCATE': ['legal research', 'litigation', 'contract law', 'corporate law', 'client counseling', 'brief writing', 'mediation', 'compliance'],
+  'AGRICULTURE': ['farming', 'crop management', 'agronomy', 'soil science', 'pest management', 'fertilizer', 'agricultural economics', 'supply chain'],
+  'APPAREL': ['fashion design', 'garment construction', 'pattern making', 'merchandising', 'textile', 'trend forecasting', 'quality control', 'retail'],
+};
 
 const sectionChecks = [
   'Contact Info', 'Summary', 'Experience', 'Education', 'Skills', 'Projects',
@@ -79,85 +108,8 @@ function sendFeedbackToML(rawText, scores) {
   }).catch(() => { /* silently ignore */ });
 }
 
-function analyzeResumeText(text) {
-  const lower = text.toLowerCase();
-
-  // Detect sections
-  const sections = sectionChecks.map((name) => {
-    const sectionKey = name.toLowerCase().replace(/\s+/g, '');
-    const present =
-      lower.includes(name.toLowerCase()) ||
-      lower.includes(sectionKey) ||
-      (name === 'Contact Info' && (/\S+@\S+\.\S+/.test(text) || /\d{3}[\s-]?\d{3}[\s-]?\d{4}/.test(text)));
-
-    let score = present ? 70 + Math.floor(Math.random() * 25) : 20 + Math.floor(Math.random() * 30);
-
-    // Boost for action verbs in experience
-    if (name === 'Experience') {
-      const verbCount = actionVerbs.filter((v) => lower.includes(v)).length;
-      score = Math.min(100, score + verbCount * 3);
-    }
-
-    const status = score >= 80 ? 'pass' : score >= 50 ? 'warning' : 'fail';
-    const feedbacks = {
-      pass: `${name} section is well-structured and comprehensive.`,
-      warning: `${name} could be improved — consider adding more detail or using stronger language.`,
-      fail: `${name} section appears to be missing or incomplete.`,
-    };
-
-    return { name, score, status, feedback: feedbacks[status] };
-  });
-
-  // Keywords
-  const found = techKeywords.filter((kw) => lower.includes(kw.toLowerCase()));
-  const missing = techKeywords
-    .filter((kw) => !lower.includes(kw.toLowerCase()))
-    .sort(() => 0.5 - Math.random())
-    .slice(0, Math.min(8, techKeywords.length - found.length));
-
-  // Suggestions
-  const suggestions = [];
-  const weakFound = weakVerbs.filter((v) => lower.includes(v));
-  if (weakFound.length > 0) {
-    suggestions.push({
-      type: 'critical',
-      text: `Replace weak verbs (${weakFound.join(', ')}) with strong action verbs like "Led", "Architected", "Optimized"`,
-    });
-  }
-  if (!lower.includes('summary') && !lower.includes('objective') && !lower.includes('profile')) {
-    suggestions.push({ type: 'improvement', text: 'Add a professional summary tailored to your target position' });
-  }
-  if (found.length < 5) {
-    suggestions.push({ type: 'critical', text: 'Include more relevant technical keywords to improve ATS ranking' });
-  }
-  const hasMetrics = /\d+%|\$\d+|\d+ (users|customers|clients|projects|team|members)/i.test(text);
-  if (!hasMetrics) {
-    suggestions.push({ type: 'critical', text: 'Add measurable outcomes and metrics to your bullet points' });
-  }
-  suggestions.push({ type: 'tip', text: 'Keep resume to 1-2 pages for optimal ATS compatibility' });
-  if (!lower.includes('certification') && !lower.includes('certified')) {
-    suggestions.push({ type: 'improvement', text: 'Add relevant certifications to strengthen your profile' });
-  }
-
-  // Scores
-  const sectionAvg = sections.reduce((sum, s) => sum + s.score, 0) / sections.length;
-  const keywordScore = Math.min(100, Math.round((found.length / 15) * 100));
-  const atsCompatibility = Math.round((sectionAvg * 0.4 + keywordScore * 0.6));
-  const formatting = sections.filter((s) => s.status !== 'fail').length >= 4
-    ? 75 + Math.floor(Math.random() * 20)
-    : 40 + Math.floor(Math.random() * 30);
-  const impact = hasMetrics ? 80 + Math.floor(Math.random() * 15) : 50 + Math.floor(Math.random() * 25);
-  const overallScore = Math.round(sectionAvg * 0.3 + atsCompatibility * 0.3 + formatting * 0.2 + impact * 0.2);
-
-  return {
-    overallScore,
-    atsCompatibility,
-    formatting,
-    impact,
-    sections,
-    keywords: { found, missing },
-    suggestions,
-  };
+function analyzeResumeText(text, category = 'INFORMATION-TECHNOLOGY', user = {}) {
+  return buildResumeInsights(text, user, category);
 }
 
 // @desc    Upload and analyze a resume
@@ -168,6 +120,8 @@ exports.analyzeResume = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Please upload a resume file' });
     }
+
+    const user = await User.findById(req.user.id).select('skills careerGoal bio');
 
     let rawText = '';
 
@@ -181,17 +135,54 @@ exports.analyzeResume = async (req, res) => {
       await parser.destroy();
     } else if (req.file.mimetype === 'text/plain') {
       rawText = fs.readFileSync(req.file.path, 'utf-8');
+    } else if (req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+               req.file.originalname?.toLowerCase().endsWith('.docx')) {
+      // For DOCX — use Mammoth for proper extraction
+      const mammoth = require('mammoth');
+      const buffer = fs.readFileSync(req.file.path);
+      try {
+        const result = await mammoth.extractRawText({ buffer });
+        rawText = result.value;
+      } catch (docxError) {
+        console.warn('Mammoth extraction failed, falling back to UTF-8:', docxError.message);
+        rawText = buffer.toString('utf-8').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+      }
     } else {
-      // For DOCX — extract raw text (basic)
+      // For unknown formats — attempt UTF-8 extraction
       const buffer = fs.readFileSync(req.file.path);
       rawText = buffer.toString('utf-8').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    }
+
+    if (!isUsableResumeText(rawText)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Could not extract readable resume text. Please upload a clearer PDF or TXT file.',
+      });
     }
 
     // Try ML model first, fall back to rule-based analysis
     let analysis = await getMLAnalysis(rawText);
     const usedML = !!analysis;
+    const heuristicAnalysis = analyzeResumeText(rawText, analysis?.category || 'INFORMATION-TECHNOLOGY', user || {});
+
     if (!analysis) {
-      analysis = analyzeResumeText(rawText);
+      analysis = heuristicAnalysis;
+    } else {
+      analysis = {
+        ...analysis,
+        humanReadableScore: heuristicAnalysis.humanReadableScore,
+        projectQuality: heuristicAnalysis.projectQuality,
+        roleFit: heuristicAnalysis.roleFit,
+        skillDepth: heuristicAnalysis.skillDepth,
+        careerDirection: heuristicAnalysis.careerDirection,
+        jobReadiness: heuristicAnalysis.jobReadiness,
+        distinctiveness: heuristicAnalysis.distinctiveness,
+        topCategories: analysis.topCategories && analysis.topCategories.length > 0 ? analysis.topCategories : heuristicAnalysis.topCategories,
+        category: analysis.category || heuristicAnalysis.category,
+        keywords: analysis.keywords && analysis.keywords.found ? analysis.keywords : heuristicAnalysis.keywords,
+        sections: analysis.sections && analysis.sections.length > 0 ? analysis.sections : heuristicAnalysis.sections,
+        suggestions: mergeSuggestions(analysis.suggestions || [], heuristicAnalysis.suggestions || []),
+      };
     }
 
     const resume = await Resume.create({
@@ -214,13 +205,11 @@ exports.analyzeResume = async (req, res) => {
       });
     }
 
-    // Award points
-    await User.findByIdAndUpdate(req.user.id, { $inc: { points: 30 } });
-    await Activity.create({
-      user: req.user.id,
+    await awardPointsWithActivity({
+      userId: req.user.id,
       type: 'resume',
       title: 'Resume Analyzed',
-      detail: `ATS Score: ${analysis.atsCompatibility}`,
+      detail: `ATS Score: ${analysis.atsCompatibility}${analysis.jobReadiness?.targetRole ? ` | Job readiness: ${analysis.jobReadiness.targetRole} ${analysis.jobReadiness.score || 0}%` : ''}`,
       points: 30,
     });
 
